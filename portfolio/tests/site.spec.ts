@@ -8,7 +8,7 @@ test("every film plays and matches its listed length", async ({ page }) => {
   for (const f of films) {
     await page.getByRole("button", { name: `${f.title} ${f.kind}` }).click();
     await expect(page.getByRole("heading", { name: f.title, level: 2 })).toBeVisible();
-    const state = () => video.evaluate((v: HTMLVideoElement) => `${new URL(v.currentSrc).pathname} 0:${Math.round(v.duration)}`);
+    const state = () => video.evaluate((v: HTMLVideoElement) => `${new URL(v.currentSrc).pathname} ${Math.floor(Math.round(v.duration) / 60)}:${String(Math.round(v.duration) % 60).padStart(2, "0")}`);
     await expect.poll(state, { timeout: 10_000 }).toBe(`/films/${f.id}.mp4 ${f.length}`);
     await video.evaluate((v: HTMLVideoElement) => { v.muted = true; return v.play(); });
     await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 10_000 }).toBeGreaterThan(0.2);
