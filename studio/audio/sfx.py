@@ -16,21 +16,32 @@ def noise(n,lo,hi,seed): return bp(np.random.default_rng(seed).standard_normal((
 def bumps(n,pts):  # smooth envelope through (time, level) points
     t,v=zip(*pts); x=np.interp(np.arange(n)/SR,t,v); k=int(.25*SR); return np.convolve(np.pad(x,k,"edge"),np.hanning(k)/np.hanning(k).sum(),"same")[k:-k]
 TICK=dict(name="click-soft",semi=-5,hi=2600,end=.17); TOCK=dict(name="click-soft",semi=-12,hi=2000,end=.17); KEY=dict(name="key-press",semi=-4,hi=2200,end=.2); POP=dict(name="pop",end=.3); AIR=dict(name="whoosh-short",end=.45)
-vo=json.load(open(f"{O}/vo.json")); w=[x["s"] for x in vo["words"]]; L=vo["lines"]; W=[];k=0
-for l in L: c=len(l[2].split()); W.append(w[k:k+c]); k+=c
-B=json.loads(open(f"{S}/yuzu/beats.js").read().split("=")[1]); fr=lambda f:f/30
+def spoken(n):  # line times, and the start of every word in every line
+    vo=json.load(open(f"{O}/{n}.vo.json")); w=[x["s"] for x in vo["words"]]; W=[];k=0
+    for l in vo["lines"]: c=len(l[2].split()); W.append(w[k:k+c]); k+=c
+    return vo["lines"],W
+beats=lambda n:json.loads(open(f"{S}/{n}/beats.js").read().split("=")[1]); fr=lambda f:f/30
+L,W=spoken("second"); FL,FW=spoken("facade"); B=beats("yuzu"); M=beats("movement"); Q=beats("salt")
+THUD=dict(name="impact-bass-1",lo=40,hi=900,end=1.1); FLIP=dict(name="key-press",semi=-9,hi=1600,end=.25)
+def parts(tl):  # film time when a watch part seats; same easing as movement/film.js, shot 5
+    p=np.linspace(0,1,999); return float(np.interp(7.3+tl*2.6+.5,7.3+3*(p*p*(3-2*p)*.35+p*.65),M[13]+p*(M[17]-M[13])))
+kee=lambda s:float(np.interp(s,[0,6.2,13.4,19.6],[0,4.4,9.7,15.5]))  # keeling/film.js KEY
+P1=FL[2][1]-.02; PRESS=FL[24][1]-.12; LAND=PRESS+1.3; door=lambda i:FW[16][9]+.1 if i==6 else FL[16][0]+.45+(i-1 if i>6 else i)*.29
 # groups: (sound, dB over the music in the sound's own band, times). Beds: (low Hz, high Hz, dB, envelope)
 FILMS={
- "movement":dict(hits=[(TICK,1,[k*.4 for k in range(1,18)]),                                   # balance wheel passes centre every 0.4 s
-   (KEY,4,[7.3+tl*2.6+.5 for tl in(0,.2,.4,.56,.72)]),                                         # parts seat
-   (AIR,2,[11.2])]),                                                                           # the watch turns over
- "crumb":dict(hits=[(AIR,2,[fr(134),fr(238),fr(458)]),(TICK,4,[fr(214),fr(322)]),(KEY,-3,[fr(356)]),(POP,2,[fr(375)])]),
+ "facade":dict(hits=[(TOCK,6,[P1,P1+.42,FW[9][10],FW[20][14],FW[20][22],PRESS]),(AIR,2,[FL[4][0]+.3,FL[9][0]+.5,FL[21][0]]),
+   (KEY,-1,[FW[7][12]-.1+k*.07 for k in range(0,12,2)]),(FLIP,2,[door(i) for i in range(10)]),(POP,2,[FW[17][8]+.12]),(AIR,4,[LAND-.25]),(THUD,8,[FW[17][16]+.05,LAND])],
+   beds=[(90,420,2,[(0,0),(LAND-.02,0),(LAND+.1,1),(LAND+1.6,.2),(84,0)])]),
+ "movement":dict(hits=[(TICK,1,[k*M[16]/16 for k in range(1,20)]),                             # one tick a beat, as the balance wheel passes centre
+   (KEY,4,[parts(tl) for tl in(0,.2,.4,.56,.72)]),                                             # parts seat
+   (AIR,2,[M[17]+.3])]),                                                                       # the watch turns over
+ "crumb":dict(hits=[(AIR,2,[fr(100),fr(182),fr(352)]),(TICK,4,[fr(158),fr(242)]),(KEY,-3,[fr(268)]),(POP,2,[fr(283)])]),
  "second":dict(hits=[(TICK,-2,[-.3+i/59*(W[0][7]+.32)+.17 for i in range(5,60,5)]),(TOCK,4,[L[1][0]+.2]),
    (TICK,2,[W[2][15]-1.02]),(TOCK,5,[W[2][15]-.03]),(TICK,2,[W[3][1]]),
    (TICK,-3,[W[4][3]+i*(L[4][1]-W[4][3]-.35)/27+.05 for i in range(27)]),(AIR,2,[W[5][4]+.1])],until=L[6][1]+.5),
- "keeling":dict(hits=[],beds=[(350,2200,-3,[(0,0),(.4,.2),(2.6,1),(3.2,.25),(5.4,.9),(6.4,0),(13.6,0),(14.2,.6),(15.6,.1),(16.3,.5),(17.7,.05),(18.4,.35),(19.6,0),(20,0)])]),
+ "keeling":dict(hits=[],beds=[(350,2200,-3,[(kee(s),v) for s,v in((0,0),(.4,.2),(2.6,1),(3.2,.25),(5.4,.9),(6.4,0),(13.6,0),(14.2,.6),(15.6,.1),(16.3,.5),(17.7,.05),(18.4,.35),(19.6,0))])]),
  "yuzu":dict(hits=[(POP,3,B[:4]+[B[20]]),(TICK,0,B[4:8]),(AIR,3,[B[12]+.2]),(TOCK,5,[B[12]+.26])],beds=[(3000,9000,-1,[(0,0),(B[16]-.05,0),(B[16]+.25,1),(B[19],.7),(B[20],0),(12,0)])]),
- "salt":dict(hits=[],beds=[(220,1300,0,[(0,.5),(2.2,1),(4.5,.45),(7,.9),(9.4,.4),(12,.6),(14,.2),(15,0)])]),
+ "salt":dict(hits=[],beds=[(220,1300,0,[(0,.5),(Q[2],1),(Q[4],.5),(Q[6],.9),(Q[8],.35),(Q[11],.8),(12.6,.2),(13.6,0)])]),
 }
 rms=lambda x:float(np.sqrt((x**2).mean())+1e-9)
 def mix(film):

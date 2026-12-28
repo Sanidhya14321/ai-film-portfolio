@@ -1,5 +1,5 @@
 await document.fonts.load('800 100px Archivo');
-const {lines,words}=window.VO,D=29,g=document.getElementById('c').getContext('2d'),TAU=Math.PI*2;
+const {lines,words}=window.VO,D=26.2,g=document.getElementById('c').getContext('2d'),TAU=Math.PI*2;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,p)=>a+(b-a)*p,sm=p=>p*p*(3-2*p),out=p=>1-(1-p)**4,io=p=>p<.5?8*p**4:1-(-2*p+2)**4/2,seg=(t,a,b,e=io)=>e(cl((t-a)/(b-a)));
 const BG='#dbe1e2',INK='#14181a',OR='#ff5418';
 // word timings come from WhisperX; W[line][word] = spoken time

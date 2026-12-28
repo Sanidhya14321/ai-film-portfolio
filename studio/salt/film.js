@@ -1,5 +1,5 @@
 await document.fonts.load('190px "Instrument Serif"');
-const T=THREE,D=15,cl=x=>Math.min(1,Math.max(0,x)),mix=(a,b,p)=>a+(b-a)*p,sm=p=>p*p*(3-2*p);
+const T=THREE,D=13.6,B=window.BEATS,cl=x=>Math.min(1,Math.max(0,x)),mix=(a,b,p)=>a+(b-a)*p,sm=p=>p*p*(3-2*p);
 const r=new T.WebGLRenderer({canvas:document.getElementById('gl'),preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(1920,1080,false);
 const u={t:{value:0},ro:{value:new T.Vector3()},ta:{value:new T.Vector3()},fl:{value:2},dusk:{value:0}};
 const frag=`precision highp float;uniform float t,fl,dusk;uniform vec3 ro,ta;out vec4 o;
@@ -16,7 +16,8 @@ vec3 path(float s){float x=s;float z=34.+3.*sin(x*.06);return vec3(x,0.,z);}
 float seg(vec3 p,vec3 a,vec3 b,float r0,float r1){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-mix(r0,r1,h);}
 const int N=8;vec3 W[N];
 float figs(vec3 p,out float lan){float d=1e5;lan=1e5;for(int i=0;i<N;i++){vec3 w=W[i];if(abs(p.x-w.x)>2.5)continue;float sw=sin(t*4.6+float(i)*1.9);
-  float k=.92+.16*h1(vec2(i,3.));d=min(d,seg(p,w,w+vec3(.08,1.25*k,0.),.36,.17));d=min(d,length(p-w-vec3(.14,1.55*k,0.))-.17);d=min(d,seg(p,w+vec3(-.2,.0,.25*sw),w+vec3(.0,.6,0.),.09,.14));
+  float k=.92+.16*h1(vec2(i,3.));d=min(d,seg(p,w,w+vec3(.08,1.25*k,0.),.36,.17));float hd=length((p-w-vec3(.17,1.47*k,0.))*vec3(1.,.86,1.))-.15,sh=seg(p,w+vec3(-.02,1.08*k,-.10),w+vec3(.12,1.30*k,.02),.21,.13);float bl=clamp(.5+.5*(sh-hd)/.12,0.,1.);d=min(d,mix(sh,hd,bl)-.12*bl*(1.-bl));
+  d=min(d,seg(p,w+vec3(.08,1.30*k,0.),w+vec3(-.42,1.12*k+.07*sin(t*5.+float(i)*2.3),.05*sw),.085,.03));if(i%3!=1)d=min(d,seg(p,w+vec3(-.24,.80*k,0.),w+vec3(-.20,1.08*k,0.),.19,.15));d=min(d,seg(p,w+vec3(-.2,.0,.25*sw),w+vec3(.0,.6,0.),.09,.14));
   if(i%2==0){vec3 l=w+vec3(.62,.78+.04*sw,-.15);lan=min(lan,length(p-l)-.1);d=min(d,seg(p,w+vec3(.1,1.05*k,0.),l+vec3(0,.12,0),.05,.03));}}return d;}
 vec3 S;
 vec3 sky(vec3 d){float y=max(d.y,0.);vec3 hi=mix(vec3(.13,.25,.40),vec3(.010,.022,.058),dusk),mi=mix(vec3(.46,.50,.50),vec3(.060,.105,.17),dusk),lo=mix(vec3(.98,.74,.44),vec3(.52,.25,.11),dusk);
@@ -50,7 +51,9 @@ void main(){S=normalize(vec3(-1.,mix(.36,.15,dusk),.42));for(int i=0;i<N;i++){fl
  c+=(h1(gl_FragCoord.xy+fract(t)*91.)-.5)*.022;o=vec4(c,1.);}`;
 const sc=new T.Scene(),cm=new T.OrthographicCamera(-1,1,1,-1,0,1);
 sc.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.RawShaderMaterial({glslVersion:T.GLSL3,uniforms:u,vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:frag})));
-function render(t){const p=t/D,e=sm(p);u.t.value=t;u.dusk.value=sm(cl((t-1)/11));
-  u.ro.value.set(mix(15,1,e),mix(9.6,7.4,e),mix(-12,12.5,p*.5+e*.5));u.ta.value.set(mix(-4,.5,e),mix(7.0,12.6,sm(cl((t-1)/11))),36);u.fl.value=mix(1.9,1.8,e);r.render(sc,cm)}
-const tl=gsap.timeline({paused:true});tl.fromTo('#title span',{opacity:0,filter:'blur(14px)'},{opacity:1,filter:'blur(0px)',duration:1.3,stagger:.28,ease:'power2.out'},9.2);tl.to({},{duration:.001},D-.001);
+// the edit: [first beat, story time from, to, own camera]
+const EDIT=[[0,0,3.2],[4,5,6.4,[[-9,13.2,18],[-6.5,13.0,19],[-2.5,9.6,34],[0.2,9.6,34],3.6]],[8,7,8,[[7,10.4,25.5],[5.4,10.5,26],[2.4,10.3,34],[4.0,10.3,34],3.7]],[11,8.6,15]];
+function render(now){let i=0;while(i<EDIT.length-1&&now>=B[EDIT[i+1][0]])i++;const s0=B[EDIT[i][0]],s1=i<EDIT.length-1?B[EDIT[i+1][0]]:D,k=cl((now-s0)/(s1-s0)),t=mix(EDIT[i][1],EDIT[i][2],k),own=EDIT[i][3];const p=t/15,e=sm(p);u.t.value=now;u.dusk.value=sm(cl((t-1)/11));
+  u.ro.value.set(mix(15,1,e),mix(9.6,7.4,e),mix(-12,12.5,p*.5+e*.5));u.ta.value.set(mix(-4,.5,e),mix(7.0,12.6,sm(cl((t-1)/11))),36);u.fl.value=mix(1.9,1.8,e);if(own){u.ro.value.set(...own[0].map((v,j)=>mix(v,own[1][j],k)));u.ta.value.set(...own[2].map((v,j)=>mix(v,own[3][j],k)));u.fl.value=own[4]}r.render(sc,cm)}
+const tl=gsap.timeline({paused:true});tl.fromTo('#title span',{opacity:0,filter:'blur(14px)'},{opacity:1,filter:'blur(0px)',duration:1.0,stagger:.24,ease:'power2.out'},B[11]+.35);tl.to({},{duration:.001},D-.001);
 window.addEventListener('hf-seek',e=>render(e.detail.time));render(0);window.__timelines=window.__timelines||{};window.__timelines.main=tl;

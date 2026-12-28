@@ -3,7 +3,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, interpolateColors } from 'remotion';
 import { approach, settle, accel, mix, clamp, fonts, Cursor, chain, softShadow } from '../../kit';
 
-export const T = { m: [0, 26, 52], mark: 92, fly: 122, list: 128, plan: 226, press: 214, bars: 238, drag: 322, drop: 356, toast: 372, zoom: 384, close: 452, end: 525 } as const;
+export const T = { m: [0, 17, 34], mark: 60, fly: 88, list: 94, plan: 170, press: 158, bars: 180, drag: 242, drop: 268, toast: 280, zoom: 290, close: 346, end: 420 } as const;
 export const duration = T.end;
 export const JOINS = [{ at: T.fly, len: 34 }, { at: T.plan, len: 30 }, { at: T.close, len: 24 }];
 
@@ -38,7 +38,7 @@ const Messages: React.FC = () => {
     return <div key={i} style={{ position: 'absolute', left: 240 + i * 150, top: msgY(i), transform: `translate(${-q * 500}px, ${mix(p, 130, 0)}px) scale(${mix(p, .9, 1)})`, transformOrigin: '0% 100%', opacity: clamp(p * 2.4) * (1 - q) }}>
       <div style={{ fontSize: 30, color: MUTE, fontWeight: 520, margin: '0 0 12px 34px' }}>{m.who}</div>
       <div style={{ background: CARD, borderRadius: '46px 46px 46px 12px', padding: '34px 46px', fontSize: 52, fontWeight: 450, letterSpacing: '-.018em', color: INK, boxShadow: softShadow(3, BG), whiteSpace: 'pre' }}>
-        {m.pre}<span style={{ position: 'relative', display: 'inline-block', opacity: f >= T.fly + i * 5 ? 0 : 1 }}>
+        {m.pre}<span style={{ position: 'relative', display: 'inline-block', margin: '0 8px', opacity: f >= T.fly + i * 5 ? 0 : 1 }}>
           <span style={{ position: 'absolute', inset: '-6px -12px', borderRadius: 14, background: COL[i], transform: `scaleX(${hot})`, transformOrigin: '0 50%' }} />
           <span style={{ position: 'relative', color: interpolateColors(hot, [0, 1], [INK, '#FFFBF2']), fontWeight: 560 }}>{m.key}</span></span>{m.post}
       </div></div>;
@@ -57,7 +57,7 @@ const Orders: React.FC = () => {
     const bx = X(mix(drag, pl.s, i === 2 ? 5.75 : pl.s)), by = LANE[pl.lane] + (i === 2 ? drag * (LANE[2] - LANE[0]) : 0) + (i === 2 ? mix(drag, 26, 0) : 0);
     const x = mix(b, mix(p, START[i].x, 480), bx), y = mix(b, mix(p, START[i].y, rowY(i)), by), w = mix(b, mix(p, [350, 306, 440][i], 960), pl.d * HR - 10), h = mix(b, mix(p, 76, 132), 128);
     const lift = i === 2 ? Math.sin(Math.PI * clamp(drag)) : 0;
-    const clash = i === 2 ? settle(f, T.bars + 44, 3) * (1 - clamp(drag * 3)) : 0;
+    const clash = i === 2 ? settle(f, T.bars + 32, 3) * (1 - clamp(drag * 3)) : 0;
     return <div key={i} style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, transform: `translate(${x}px,${y - lift * 14}px) rotate(${lift * -1.6}deg)`, borderRadius: mix(p, 14, 26), zIndex: i === 2 ? 5 : 1,
       background: interpolateColors(b, [0, 1], [interpolateColors(p, [0, 1], [COL[i], CARD]), COL[i]]), boxShadow: `${softShadow(lift > .05 ? 5 : 2, BG)}${clash > .01 ? `, 0 0 0 ${clash * 7}px ${INK}` : ''}`, overflow: 'hidden', color: interpolateColors(b, [0, 1], [interpolateColors(p, [0, .6], [CARD, INK]), '#FFFBF2']) }}>
       <div style={{ position: 'absolute', inset: 0, opacity: 1 - clamp(b * 2.6), display: 'flex', alignItems: 'center', padding: `0 ${mix(p, 14, 40)}px`, gap: mix(p, 0, 30), whiteSpace: 'nowrap' }}>
@@ -113,8 +113,8 @@ const Close: React.FC = () => {
 export const Film: React.FC = () => {
   const f = useCurrentFrame();
   // the frame leans toward whatever is happening
-  const z = chain(f, [[0, 1.07], [70, 1.0], [T.plan, 1.0], [T.plan + 40, 1], [T.drag, 1.055], [T.drop, 1.055], [T.zoom + 24, 1.0], [T.close, 1.015]]);
-  const px = chain(f, [[T.plan + 40, 0], [T.drag, 10], [T.drop, 10], [T.zoom + 24, 0]]), py = chain(f, [[0, 26], [70, 0], [T.plan + 40, 0], [T.drag, -10], [T.drop, -44], [T.zoom + 24, 0]]);
+  const z = chain(f, [[0, 1.07], [50, 1.0], [T.list + 10, 1.0], [T.press - 6, 1.045], [T.plan, 1.0], [T.plan + 40, 1], [T.drag, 1.055], [T.drop, 1.055], [T.zoom + 24, 1.0], [T.close, 1.015]]);
+  const px = chain(f, [[T.plan + 40, 0], [T.drag, 10], [T.drop, 10], [T.zoom + 24, 0]]), py = chain(f, [[0, 26], [50, 0], [T.plan + 40, 0], [T.drag, -10], [T.drop, -44], [T.zoom + 24, 0]]);
   const from = { x: X(5.05) + 120, y: LANE[0] + 100 }, to = { x: X(5.75) + 120, y: LANE[2] + 74 };
   return <AbsoluteFill style={{ background: BG, fontFamily: F, fontFeatureSettings: '"tnum"' }}>
     <AbsoluteFill style={{ transform: `scale(${z}) translate(${px}px,${py}px)` }}>

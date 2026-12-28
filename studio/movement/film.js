@@ -1,5 +1,5 @@
 await document.fonts.load("500 92px \"Inter Tight\"");
-const T=THREE, D=16, TAU=Math.PI*2;
+const T=THREE, D=14.4,B=window.BEATS, TAU=Math.PI*2;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), mix=(a,b,p)=>a+(b-a)*p;
 const io=p=>p<.5?8*p**4:1-(-2*p+2)**4/2, out=p=>1-(1-p)**4, sm=p=>p*p*(3-2*p);
 const seg=(t,a,b,e=io)=>e(cl((t-a)/(b-a)));
@@ -97,12 +97,17 @@ const V=(a,b,c,d,p)=>{const p2=p*p,p3=p2*p;return .5*((2*b)+(-a+c)*p+(2*a-5*b+4*
 function camAt(t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const p=sm(cl((t-K[i][0])/(K[i+1][0]-K[i][0])))*.55+cl((t-K[i][0])/(K[i+1][0]-K[i][0]))*.45;const g=j=>K[cl(j,0,K.length-1)],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);
   const v=k=>[0,1,2].map(q=>V(a[k][q],b[k][q],c[k][q],d[k][q],p));cam.position.set(...v(1));cam.up.set(0,1,0);cam.lookAt(...v(2));cam.fov=mix(b[3],c[3],p);cam.updateProjectionMatrix();
   bok.uniforms.focus.value=cam.position.distanceTo(new T.Vector3(...v(2)));bok.uniforms.aperture.value=mix(b[4],c[4],p)}
-function render(t){
-  camAt(t);
+// the edit: [first beat, story time from, to, own camera or the long move]. Story time drives the parts and light; t drives the ticking.
+const EDIT=[[0,0,.9,[[-2.2,-2.6,4.9],[-1.5,-2.3,4.2],[-.35,-.7,.4],24,.0012]],[3,.9,1.4,[[-1.5,3.0,2.3],[-.7,3.2,2.2],[.35,.45,.15],24,.0012]],[5,13.4,14,[[-1.7,1.5,-3.1],[-1.1,1.8,-3.4],[0,.75,-.3],26,.0008]],[7,3.9,7.2],[13,7.3,10.3],[17,10.7,12.7],[19,13,16]];
+function shot(t){let i=0;while(i<EDIT.length-1&&t>=B[EDIT[i+1][0]])i++;const a=B[EDIT[i][0]],b=i<EDIT.length-1?B[EDIT[i+1][0]]:D,p=cl((t-a)/(b-a));return[mix(EDIT[i][1],EDIT[i][2],i>2?sm(p)*.35+p*.65:p),EDIT[i][3],p]}
+function own([a,b,l,f,ap],p){cam.position.set(...a.map((v,i)=>mix(v,b[i],p)));cam.up.set(0,1,0);cam.lookAt(...l);cam.fov=f;cam.updateProjectionMatrix();bok.uniforms.focus.value=cam.position.distanceTo(new T.Vector3(...l));bok.uniforms.aperture.value=ap}
+const BEAT=(B[16]-B[0])/16;
+function render(now){
+  const[t,mine,p]=shot(now);mine?own(mine,p):camAt(t);
   const open=1; layers.forEach(l=>{const s=7.3+l.tl*2.6;const e=mix(mix(.62,1,seg(t,2.6,6.2)),0,seg(t,s,s+1.25,p=>p<1?1-(1-p)**5*(1+0*p):1));l.g.position.z=l.home+l.spread*e});
-  GEARS.forEach((q,i)=>trains[i].rotation.z=q.w*t*1.5);
-  const k=Math.sin(t*TAU*1.25);bal.rotation.z=k*1.9;spring.geometry.dispose();spring.geometry=new T.TubeGeometry(new Sp(k),420,.0085,6);
-  const secs=30+t; hM.rotation.z=-(9+secs/60)/60*TAU; hH.rotation.z=-(10+9.5/60)/12*TAU; hS.rotation.z=-(Math.floor(secs*6)/6)/60*TAU;
+  GEARS.forEach((q,i)=>trains[i].rotation.z=q.w*now*1.5);
+  const k=Math.sin(now/BEAT*TAU);bal.rotation.z=k*1.9;spring.geometry.dispose();spring.geometry=new T.TubeGeometry(new Sp(k),420,.0085,6);
+  const secs=30+now; hM.rotation.z=-(9+secs/60)/60*TAU; hH.rotation.z=-(10+9.5/60)/12*TAU; hS.rotation.z=-(Math.floor(secs*6)/6)/60*TAU;
   scene.environmentRotation.set(0,mix(0,.7,cl(t/11))+seg(t,11,16,sm)*1.5,seg(t,10.5,16,sm)*.8);
   key.intensity=2.6*(1-.88*seg(t,2.1,3.0,sm)*(1-seg(t,4.4,5.6,sm))); // flag the key while the flat bridges face it
   key.position.set(mix(-5,-6,seg(t,9,12)),7,mix(9,-9,seg(t,9.5,12.2)));
@@ -110,7 +115,7 @@ function render(t){
 }
 const tl=gsap.timeline({paused:true});
 const words=(id,at,off)=>{const s=document.querySelectorAll(id+' span');tl.fromTo(s,{opacity:0,filter:'blur(9px)'},{opacity:1,filter:'blur(0px)',duration:.32,stagger:.1,ease:'power3.out'},at);if(off)tl.to(s,{opacity:0,filter:'blur(8px)',duration:.24,stagger:.03,ease:'power2.in'},off)};
-words('#l1',5.3,8.4);words('#l2',12.5);
+words('#l1',B[8]+.35,B[13]-.15);words('#l2',B[19]+.2);
 tl.to({},{duration:.001},D-.001);
 window.addEventListener('hf-seek',e=>render(e.detail.time));
 render(0);
