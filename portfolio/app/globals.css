@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@theme inline { --font-sans: var(--font-sans-face), system-ui, sans-serif; --color-ground: var(--ground); --color-ink: var(--ink); --color-accent: var(--accent); }
+
+html { scroll-behavior: smooth; }
+/* the whole page takes the colours of the film that is playing */
+.site { background: var(--ground); color: var(--ink); transition: background-color .7s cubic-bezier(.3, 0, .1, 1), color .5s; min-height: 100dvh; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -.03em; font-weight: 600; }
+p { text-wrap: pretty; }
+.rule { border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.soft { color: color-mix(in srgb, var(--ink) 90%, var(--ground)); }
+.tint { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+a:not(.plain) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:not(.plain):hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .site, .site * { transition: none !important; } }
