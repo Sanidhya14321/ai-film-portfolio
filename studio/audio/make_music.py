@@ -1,4 +1,4 @@
-# Original scores for each film, generated locally with ACE-Step 1.5. Run with ace-step's venv.
+# Several takes of an original score for each film, generated locally with ACE-Step 1.5 into takes/. pick_music.py chooses. Run with ace-step's venv.
 import sys, os, shutil, gc
 os.environ['ACESTEP_MLX_VAE_FP16']='1'
 ROOT=os.path.expanduser("~/.local/share/ace-step"); OUT=os.path.dirname(os.path.abspath(__file__))
@@ -6,14 +6,17 @@ sys.path.insert(0, ROOT); os.chdir(ROOT)
 from acestep.handler import AceStepHandler
 from acestep.llm_inference import LLMHandler
 from acestep.inference import GenerationParams, GenerationConfig, generate_music
+# film: (bpm, seconds, prompt). The prompt describes the film's mood and where the picture changes, not "tech video music".
 T={
- "movement":(100,"instrumental, minimal precise electronic score for a luxury watch film, dry clock-like ticks, muted felt piano, deep warm analog bass, sparse, elegant, slow build to one resolved chord, clean studio mix"),
- "crumb":(112,"instrumental, warm playful indie jazz, upright piano riff, brushed snare, double bass pizzicato, handclaps, early morning bakery, cosy and bright, acoustic, clean mix"),
- "second":(90,"instrumental, sparse suspenseful documentary underscore, soft pulsing synth, distant piano notes, low drone, lots of space for narration, restrained, intelligent"),
- "keeling":(72,"instrumental, solemn modern classical, solo cello over slowly rising string ensemble, breathing swells, gradually more intense, unresolved ending, intimate recording"),
- "yuzu":(124,"instrumental, punchy funky nu-disco, slap bass, tight dry drums, bright clavinet stabs, cowbell, summer soda commercial, energetic from the first beat, loud and crisp"),
- "salt":(80,"instrumental, vast cinematic ambient, warm analog synth pads, slow deep drum hits, lonely duduk-like lead, desert dusk, wide stereo, film score"),
+ "facade":(104,104,"instrumental, wry heist caper jazz, walking upright bass, brushed drums, muted vibraphone, finger snaps, sly bass clarinet, curious and mischievous, light arrangement with space for a narrator, builds to a confident ending with a clean final hit"),
+ "movement":(96,28,"instrumental, elegant luxury watch commercial, precise staccato string ostinato, ticking percussion, deep piano octaves, tension that builds and resolves on one grand chord, modern orchestral, polished"),
+ "salt":(76,28,"instrumental, prestige television title sequence, desert caravan at dusk, frame drum and low tom pulse, oud melody, deep bowed cello, slow and majestic, wide cinematic"),
+ "yuzu":(124,30,"instrumental, sunny brazilian disco funk, slap bass, cuica, tight drums, brass stabs, handclaps, juicy and playful summer drink commercial, full energy from the first beat"),
+ "crumb":(116,28,"instrumental, cheerful small bakery morning, bouncy acoustic guitar and upright piano, clarinet melody, brushed snare, handclaps, light and charming, paris cafe swing"),
+ "second":(108,36,"instrumental, playful pizzicato strings and marimba, quirky curious documentary theme, plucky staccato, light woodblock ticking, clarinet, charming and clever, acoustic chamber ensemble"),
+ "keeling":(66,28,"instrumental, intimate solo cello melody that rises, soft felt piano, string ensemble slowly swelling, tender then urgent, modern classical film score, recorded close"),
 }
+SEEDS=[11,23,42,57,64,78,91,105]
 # 24 GB Mac: move the decoder to MLX one weight at a time in half precision, freeing PyTorch's copy as it goes
 import types, mlx.core as mx, torch
 import acestep.models.mlx.dit_convert as dc
@@ -30,9 +33,12 @@ d=AceStepHandler(); d.initialize_service(project_root=ROOT, config_path="acestep
 assert d.use_mlx_dit and d.mlx_decoder is not None, "MLX decoder did not load"
 d.mlx_vae_chunk_size=192; gc.collect(); mx.clear_cache(); print("ready",mx.get_active_memory()/1e9,"GB",flush=True)
 l=LLMHandler()
-for n,(bpm,c) in T.items():
-    if os.path.exists(f"{OUT}/{n}.raw.wav"): continue
-    p=GenerationParams(caption=c, lyrics="[Instrumental]", instrumental=True, bpm=bpm, duration=32, thinking=False, use_cot_metas=False, use_cot_caption=False, use_cot_language=False, seed=7)
-    r=generate_music(d,l,p,GenerationConfig(batch_size=1,audio_format="wav",use_random_seed=False,seeds=[7]),save_dir="/tmp/ace_"+n)
-    print(n, r.success, r.error, flush=True)
-    if r.success: shutil.copy(r.audios[0]["path"], f"{OUT}/{n}.raw.wav")
+os.makedirs(f"{OUT}/takes",exist_ok=True)
+for seed in SEEDS:  # one full round per seed, so every film has a take early
+    for n,(bpm,dur,c) in T.items():
+        dst=f"{OUT}/takes/{n}.{seed}.wav"
+        if os.path.exists(dst): continue
+        p=GenerationParams(caption=c, lyrics="[Instrumental]", instrumental=True, bpm=bpm, duration=dur, thinking=False, use_cot_metas=False, use_cot_caption=False, use_cot_language=False, seed=seed)
+        r=generate_music(d,l,p,GenerationConfig(batch_size=1,audio_format="wav",use_random_seed=False,seeds=[seed]),save_dir=f"/tmp/ace_{n}_{seed}")
+        print(n, seed, r.success, r.error, flush=True)
+        if r.success: shutil.copy(r.audios[0]["path"], dst)
