@@ -21,11 +21,12 @@ Run `npx playwright install webkit` once before the tests; they also need Google
 
 ## The films
 
-Each folder in `studio/` is one film. Music, voice and picture are all generated.
+Each folder in `studio/` is one film. Music, voice and picture are all generated; the short sound effects are stock recordings.
 
     studio/audio/make_vo.py       narration (Kokoro)
     studio/audio/make_music.py    music (ACE-Step 1.5)
-    studio/audio/master.py        beat detection, mix and loudness
+    studio/audio/master.py        beat detection, mix and loudness (writes <film>.music.wav)
+    studio/audio/sfx.py           adds quiet sound effects timed from the animation (writes score.wav)
     studio/render.sh <film>       render one film (HyperFrames, or Remotion for crumb)
     studio/reel.py                cut the showreel on the beat
     studio/review.py <mp4>        quality gate
@@ -37,4 +38,4 @@ The scripts expect a Mac with Apple silicon, ffmpeg, the HyperFrames plugin for 
 
 ## Credits
 
-[HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0), [Cinetic](https://github.com/Leonxlnx/cinetic) (MIT, licence in `studio/crumb`), [Remotion](https://remotion.dev) (free for individuals and small companies; larger ones need a licence), [three.js](https://threejs.org) (MIT), [GSAP](https://gsap.com) (GSAP standard licence), [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) (MIT), [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0), [WhisperX](https://github.com/m-bain/whisperX), [librosa](https://github.com/librosa/librosa). Fonts are under the SIL Open Font License. Data: NOAA Global Monitoring Laboratory.
+[HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0), [Cinetic](https://github.com/Leonxlnx/cinetic) (MIT, licence in `studio/crumb`), [Remotion](https://remotion.dev) (free for individuals and small companies; larger ones need a licence), [three.js](https://threejs.org) (MIT), [GSAP](https://gsap.com) (GSAP standard licence), [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) (MIT), [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0), [WhisperX](https://github.com/m-bain/whisperX), [librosa](https://github.com/librosa/librosa). Fonts are under the SIL Open Font License. Sound effects: [Pixabay](https://pixabay.com/sound-effects/) recordings bundled with HyperFrames, mixed into the scores and not included as separate files. Data: NOAA Global Monitoring Laboratory.

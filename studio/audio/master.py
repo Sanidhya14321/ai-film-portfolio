@@ -23,6 +23,6 @@ for n,D in LEN.items():
         v,_=librosa.load(f"{O}/vo.wav",sr=SR); v=np.pad(v,(0,max(0,x.shape[1]-v.size)))[:x.shape[1]]
         e=np.convolve(np.abs(v)>.02,np.ones(SR//3)/(SR//3),"same"); x=x/np.sqrt((x**2).mean())*.10*(1-.55*np.clip(e*2,0,1)); v=v/np.sqrt((v[np.abs(v)>.02]**2).mean())*.17; x=x+v
         end=json.load(open(f"{O}/vo.json"))["lines"][6][1]+.55; k=int(end*SR); g=np.ones(x.shape[1]); r=int(.12*SR); g[k-r:k]=np.linspace(1,0,r); g[k:]=0; x=x*g  # the extra second is silent
-    sf.write(f"{O}/{n}.tmp.wav",x.T,SR); dst=f"{S}/{n}/"+("public" if n=="crumb" else "assets")+"/score.wav"
+    sf.write(f"{O}/{n}.tmp.wav",x.T,SR); dst=f"{O}/{n}.music.wav"  # sfx.py adds the effects and writes the score
     subprocess.run(["ffmpeg","-v","error","-y","-i",f"{O}/{n}.tmp.wav","-af","loudnorm=I=-15:TP=-1.2:LRA=11","-ar","48000",dst],check=True); os.remove(f"{O}/{n}.tmp.wav")
     print(n,f"tempo {tempo:.1f} start {start:.2f}s peak {np.abs(x).max():.2f} rms {np.sqrt((x**2).mean()):.3f}",flush=True)
