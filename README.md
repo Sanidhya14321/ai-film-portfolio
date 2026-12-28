@@ -1,14 +1,16 @@
 # AI film portfolio
 
-Seven short films and a showreel made with AI, the code that draws them, and the site that shows them.
+Eight short films and a showreel made with AI, the code that draws them, and the site that shows them.
 
 | | | |
 |---|---|---|
-| ![The facade](portfolio/public/films/facade.jpg) **The facade**, a research paper in 84 seconds | | |
+| ![The facade](portfolio/public/films/facade.jpg) **The facade**, a research paper in 84 seconds | ![Build the track](portfolio/public/films/track.jpg) **Build the track**, harness engineering in two minutes ([vertical version](portfolio/public/films/track-tall.mp4)) | |
 | ![Orrin](portfolio/public/films/movement.jpg) **Orrin**, 3D product film | ![Crumb](portfolio/public/films/crumb.jpg) **Crumb**, software launch | ![The 61st second](portfolio/public/films/second.jpg) **The 61st second**, narrated explainer |
 | ![Every breath](portfolio/public/films/keeling.jpg) **Every breath**, data film | ![The Salt Road](portfolio/public/films/salt.jpg) **The Salt Road**, title sequence | [**Yuzu Club**](portfolio/public/films/yuzu.mp4), vertical social ad |
 
 The brands are invented. The leap second dates and the NOAA carbon dioxide readings are real. The facade retells [WebsiteBench](https://arxiv.org/abs/2612.39766) (Zhang et al., December 2026); every figure in it comes from the paper.
+
+Build the track retells published engineering posts by [OpenAI](https://openai.com/index/harness-engineering/), [Anthropic](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) ([second post](https://www.anthropic.com/engineering/harness-design-long-running-apps)), [LangChain](https://blog.langchain.com/improving-deep-agents-with-harness-engineering/) and [Mitchell Hashimoto](https://mitchellh.com/writing/my-ai-adoption-journey). The 52.8% and 66.5% scores are LangChain's own, on Terminal Bench 2.0 with the model unchanged.
 
 ## The site
 
@@ -22,13 +24,16 @@ Run `npx playwright install webkit` once before the tests; they also need Google
 
 ## The films
 
-Each folder in `studio/` is one film. Music, voice and picture are all generated; the short sound effects are stock recordings.
+Each folder in `studio/` is one film. Music, voice and picture are all generated; the short sound effects are stock recordings. Build the track is the exception: its music is by a composer, and its sounds are real recordings found through Openverse ([credits](studio/track/CREDITS.md)).
 
     studio/audio/make_vo.py       narration (Kokoro)
     studio/audio/make_music.py    eight takes of music per film (ACE-Step 1.5)
     studio/audio/pick_music.py    scores the takes against the film's mood (CLAP) and picks one
     studio/audio/master.py        beat detection, mix and loudness (writes <film>.music.wav)
     studio/audio/sfx.py           adds quiet sound effects timed from the animation (writes score.wav)
+    studio/cues.mjs <film>        writes out the exact times things move, for the sound mix
+    studio/audio/track.py         music edit, foley and mix for Build the track
+    studio/tall.sh <film>         makes the vertical version of a film as <film>-tall
     studio/look.mjs <film> <s,s>  contact sheet of any moments, in seconds, without a render
     studio/render.sh <film>       render one film (HyperFrames, or Remotion for crumb)
     studio/reel.py                cut the showreel on the beat
@@ -42,4 +47,4 @@ The scripts expect a Mac with Apple silicon, ffmpeg, the HyperFrames plugin for 
 
 ## Credits
 
-[HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0), [Cinetic](https://github.com/Leonxlnx/cinetic) (MIT, licence in `studio/crumb`), [Remotion](https://remotion.dev) (free for individuals and small companies; larger ones need a licence), [three.js](https://threejs.org) (MIT), [GSAP](https://gsap.com) (GSAP standard licence), [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) (MIT), [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0), [WhisperX](https://github.com/m-bain/whisperX), [librosa](https://github.com/librosa/librosa), [CLAP](https://github.com/LAION-AI/CLAP). Fonts are under the SIL Open Font License. Sound effects: [Pixabay](https://pixabay.com/sound-effects/) recordings bundled with HyperFrames, mixed into the scores and not included as separate files. Data: NOAA Global Monitoring Laboratory.
+[HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0), [Cinetic](https://github.com/Leonxlnx/cinetic) (MIT, licence in `studio/crumb`), [Remotion](https://remotion.dev) (free for individuals and small companies; larger ones need a licence), [three.js](https://threejs.org) (MIT), [GSAP](https://gsap.com) (GSAP standard licence), [ACE-Step](https://github.com/ACE-Music/ACE-Step-1.5) (MIT), [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0), [WhisperX](https://github.com/m-bain/whisperX), [librosa](https://github.com/librosa/librosa), [CLAP](https://github.com/LAION-AI/CLAP). Fonts are under the SIL Open Font License. Sound effects: [Pixabay](https://pixabay.com/sound-effects/) recordings bundled with HyperFrames, mixed into the scores and not included as separate files. Build the track: “Rainbows” by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and the recordings in [its credits](studio/track/CREDITS.md). Data: NOAA Global Monitoring Laboratory.

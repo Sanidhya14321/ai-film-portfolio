@@ -55,7 +55,8 @@ export function Site({ children }: { children: ReactNode }) {
               </ul>
             </div>
             <div className="grid gap-x-12 gap-y-5 pb-24 pt-8 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" aria-live="polite">
-              <div><h2 className="text-[32px] leading-tight">{film.title}</h2><p className="mt-2 max-w-[56ch] text-[20px] leading-[1.5]">{film.idea}</p></div>
+              <div><h2 className="text-[32px] leading-tight">{film.title}</h2><p className="mt-2 max-w-[56ch] text-[20px] leading-[1.5]">{film.idea}</p>
+                {film.links && <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[17px]">{film.links.map(([label, href]) => <a key={href} href={href} className="underline underline-offset-4">{label}</a>)}</p>}</div>
               <ul className="text-[17px] leading-snug">{film.made.map((m) => <li key={m} className="rule border-t py-2.5 last:border-b">{m}</li>)}</ul>
             </div>
           </section>
