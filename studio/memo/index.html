@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/>
+<script src="assets/lib/gsap.min.js"></script><script src="assets/lib/hairline-kernel.js"></script><script src="vo.js"></script>
+<style>
+@font-face{font-family:Geist;src:url(assets/fonts/geist.woff2);font-weight:100 900}
+*{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#101114}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Geist;color:#f4f4f2;background:#101114}
+#cv{position:absolute;inset:0}
+#cap{position:absolute;left:0;width:100%;bottom:52px;text-align:center}
+#cap div{display:none;background:#101114;padding:6px 26px 10px;font-weight:450;font-size:42px;letter-spacing:-.012em;line-height:1.18}
+#hud{position:absolute;left:92px;top:66px;white-space:pre}
+#big{font-weight:300;letter-spacing:-.045em;line-height:1;font-size:132px;font-variant-numeric:tabular-nums}
+#sub{font-weight:400;font-size:38px;letter-spacing:-.01em;line-height:1.3;margin:12px 0 0 6px;color:#b4b6bd}
+.tall #hud{left:0;width:100%;top:220px;text-align:center}.tall #sub{margin-left:0;font-size:40px}
+.tall #cap{bottom:370px}.tall #cap div{font-size:52px;max-width:940px;text-wrap:balance}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="139.5" data-width="1920" data-height="1080">
+<canvas id="cv" width="1920" height="1080"></canvas><div id="hud"><div id="big"></div><div id="sub"></div></div><div id="cap"></div>
+<audio id="score" src="assets/score.wav" data-start="0" data-duration="139.5" data-track-index="2" data-volume="1"></audio>
+</div><script type="module" src="film.js"></script></body></html>
