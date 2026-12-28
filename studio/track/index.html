@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/>
+<script src="assets/lib/gsap.min.js"></script><script src="assets/lib/three.js"></script><script src="vo.js"></script>
+<style>
+@font-face{font-family:Gabarito;src:url(assets/fonts/gabarito.woff2);font-weight:400 900}
+*{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#ef9279}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Gabarito;color:#1c1d3d}
+#gl{position:absolute;inset:0}
+#cap{position:absolute;left:0;width:100%;bottom:56px;text-align:center}
+#cap div{display:none;background:#fff8ec;color:#1c1d3d;border-radius:14px;padding:9px 26px 13px;font-weight:600;font-size:46px;letter-spacing:-.01em;line-height:1.1}
+#hud{position:absolute;left:92px;top:64px;white-space:pre}
+#big{font-weight:800;letter-spacing:-.045em;line-height:.88;font-size:230px}
+#sub{font-weight:600;font-size:46px;letter-spacing:-.01em;line-height:1.15;margin:20px 0 0 10px}
+#hud.right{left:auto;right:92px;text-align:right}#hud.right #sub{margin-left:0}
+.tall #hud,.tall #hud.right{right:auto;left:0;width:100%;top:210px;text-align:center}.tall #big{font-size:190px}.tall #sub{margin-left:0;font-size:52px}
+.tall #cap{bottom:360px}.tall #cap div{font-size:56px;max-width:940px;text-wrap:balance}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="126" data-width="1920" data-height="1080">
+<canvas id="gl" width="1920" height="1080"></canvas><div id="hud"><div id="big"></div><div id="sub"></div></div><div id="cap"></div>
+<audio id="score" src="assets/score.wav" data-start="0" data-duration="126" data-track-index="2" data-volume="1"></audio>
+</div><script type="module" src="film.js"></script></body></html>

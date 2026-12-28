@@ -32,6 +32,41 @@ SCRIPTS={
  ("So next time an AI shows you something that looks finished,",.1),
  ("don't admire the front.",.3),
  ("Press the button.",0)]),
+# Sources: LangChain "Improving deep agents with harness engineering" (52.8 to 66.5, outside top 30 to top 5, model fixed) and "The anatomy of an agent harness";
+# OpenAI "Harness engineering" (map not manual, ~100 lines, "almost never try harder"); Anthropic "Effective harnesses for long-running agents" (shifts, notes, checks)
+# and "Harness design for long-running apps" (every part is an assumption); Mitchell Hashimoto "My AI adoption journey" (never make that mistake again).
+"track":("af_bella",.95,.4,[
+ ("This marble is the smartest thing in the room.",.25),
+ ("And it just fell on the floor.",1.1),
+ ("So, what do you fix? The marble?",.3),
+ ("Or the track?",.8),
+ ("For AI agents, that question has a name. Harness engineering.",.55),
+ ("The marble is the model. It can read, write, and reason.",.3),
+ ("But on its own, all it can do is answer. It can't open a file. It can't run a program. And tomorrow, it won't remember today.",.35),
+ ("Everything you build around it, so it can do real work, is the harness.",.9),
+ ("Does the track really matter that much?",.35),
+ ("Early in twenty twenty six, a team at LangChain put one agent through a tough coding test. It passed fifty three percent.",.3),
+ ("Then they changed only the harness. Same model.",.25),
+ ("Sixty seven.",.5),
+ ("That took it from outside the top thirty, into the top five.",.8),
+ ("So what goes into a good one? Three things.",.35),
+ ("First, a map.",.25),
+ ("OpenAI's team tried giving their agent one giant rule book. It failed. What worked was a single page that says where everything lives.",.45),
+ ("Second, a memory.",.25),
+ ("Long jobs are done in shifts, and every new shift arrives knowing nothing. So at Anthropic, each one leaves a note. What's done, and what's next.",.45),
+ ("Third, a check.",.25),
+ ("Agents love to say they're finished. So put a gate before the finish line, and really test the work.",.2),
+ ("Fail, and it goes around again.",1.1),
+ ("Now, here's the habit that turns this into engineering.",.3),
+ ("Every time your agent makes a mistake, build something, so it can never make that mistake again.",.35),
+ ("It falls here? Add a rail.",.8),
+ ("Falls there? Add another.",.8),
+ ("You don't tell the marble to try harder. You fix the track.",.8),
+ ("And sometimes, you take a rail away.",.3),
+ ("Every piece is a bet on what the model can't do yet. Models get better. So keep checking which rails you still need.",.8),
+ ("So the next time an agent lets you down, don't just wait for a smarter marble.",.35),
+ ("Look at where it fell.",.7),
+ ("Then, build the track.",0)]),
 }
 pipes={}; m,meta=whisperx.load_align_model("en","cpu")
 for film in sys.argv[1:] or SCRIPTS:

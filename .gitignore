@@ -13,3 +13,5 @@ studio/audio/*.raw.wav
 # brand marks bundled with the Cinetic kit, not used in these films
 studio/crumb/public/logos/
 studio/audio/takes/
+studio/*-tall/
+studio/audio/recordings/
