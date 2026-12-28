@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/>
+<script src="assets/lib/gsap.min.js"></script><script src="vo.js"></script>
+<style>
+@font-face{font-family:Archivo;src:url(assets/fonts/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+*{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#dbe1e2}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Archivo;color:#14181a}
+canvas{position:absolute;inset:0}
+.cap{position:absolute;left:0;width:1920px;top:846px;text-align:center;font-size:80px;font-weight:560;letter-spacing:-.03em;line-height:1.06;padding:0 110px}
+.cap span{display:inline-block;margin:0}
+#c1{top:390px;font-size:260px;font-weight:700;letter-spacing:-.05em}
+#c5,#c6{top:440px;font-size:140px;font-weight:640;letter-spacing:-.045em}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="29" data-width="1920" data-height="1080">
+<canvas id="c" width="1920" height="1080"></canvas><div id="caps"></div>
+<audio id="score" src="assets/score.wav" data-start="0" data-duration="29" data-track-index="2" data-volume="1"></audio>
+</div><script type="module" src="film.js"></script></body></html>
