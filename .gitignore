@@ -1,0 +1,14 @@
+.DS_Store
+.env*
+node_modules/
+__pycache__/
+.claude/
+.hyperframes/
+# renders and raw takes: rebuilt by render.sh and make_music.py
+studio/out/
+studio/crumb/out/
+studio/**/snapshots/
+studio/audio/*.raw.wav
+*.log
+# brand marks bundled with the Cinetic kit, not used in these films
+studio/crumb/public/logos/
