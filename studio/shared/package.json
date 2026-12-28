@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
     "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+    "@fontsource-variable/familjen-grotesk": "^6.0.1",
     "@fontsource-variable/fraunces": "^6.0.1",
     "@fontsource-variable/inter-tight": "^6.0.1",
     "@fontsource/dm-mono": "^6.0.0",

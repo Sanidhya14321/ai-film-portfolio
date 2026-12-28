@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1920, height=1080"/>
+<script src="assets/lib/gsap.min.js"></script><script src="assets/lib/three.js"></script><script src="vo.js"></script>
+<style>
+@font-face{font-family:Familjen;src:url(assets/fonts/familjen.woff2);font-weight:400 700}
+*{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;overflow:hidden;background:#a9c9cf}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Familjen;color:#1b1e1c}
+#gl{position:absolute;inset:0}
+#cap{position:absolute;left:0;width:1920px;bottom:58px;text-align:center}
+#cap div{display:none;background:#fffaf0;padding:10px 26px 14px;font-weight:600;font-size:46px;letter-spacing:-.015em;line-height:1.1}
+#big{position:absolute;left:96px;top:70px;font-weight:700;letter-spacing:-.05em;line-height:.86;font-size:300px;white-space:pre}
+#sub{position:absolute;left:108px;top:346px;font-weight:500;font-size:44px;letter-spacing:-.015em;line-height:1.15;white-space:pre}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="84" data-width="1920" data-height="1080">
+<canvas id="gl" width="1920" height="1080"></canvas><div id="big"></div><div id="sub"></div><div id="cap"></div>
+<audio id="score" src="assets/score.wav" data-start="0" data-duration="84" data-track-index="2" data-volume="1"></audio>
+</div><script type="module" src="film.js"></script></body></html>
