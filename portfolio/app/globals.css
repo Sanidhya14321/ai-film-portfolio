@@ -1,15 +1,46 @@
 @import "tailwindcss";
 @theme inline { --font-sans: var(--font-sans-face), system-ui, sans-serif; --color-ground: var(--ground); --color-ink: var(--ink); --color-accent: var(--accent); }
 
-html { scroll-behavior: smooth; }
-/* the whole page takes the colours of the film that is playing */
-.site { background: var(--ground); color: var(--ink); transition: background-color .7s cubic-bezier(.3, 0, .1, 1), color .5s; min-height: 100dvh; }
-h1, h2, h3 { text-wrap: balance; letter-spacing: -.03em; font-weight: 600; }
-p { text-wrap: pretty; }
-.rule { border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+/* the page takes the colours of whichever film is on screen */
+.site { background: var(--ground); color: var(--ink); transition: background-color .6s cubic-bezier(.3, 0, .1, 1), color .4s; min-height: 100dvh; overflow-x: clip; }
+@layer base {
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -.035em; font-weight: 600; }
+  p { text-wrap: pretty; }
+}
+.rule { border-color: color-mix(in srgb, var(--ink) 24%, transparent); }
 .soft { color: color-mix(in srgb, var(--ink) 90%, var(--ground)); }
-.tint { background: color-mix(in srgb, var(--ink) 9%, transparent); }
-a:not(.plain) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-a:not(.plain):hover { text-decoration-thickness: 2px; }
+.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.link:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .site, .site * { transition: none !important; } }
+.wide { font-stretch: 112%; }
+.narrow { font-stretch: 66%; }
+
+/* one motion idea: a frame opens from 9:16 to 16:9, and the title stretches with it */
+@keyframes open { from { clip-path: inset(0 34.2%); } to { clip-path: inset(0); } }
+@keyframes open-tall { from { clip-path: inset(34.2% 0); } to { clip-path: inset(0); } }
+@keyframes stretch { from { font-stretch: 62%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .load-stretch { animation: stretch 1s cubic-bezier(.2, .8, .2, 1) both; }
+  @supports (animation-timeline: view()) {
+    .open, .open-tall { animation: open linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    .open-tall { animation-name: open-tall; }
+    .stretch { animation: stretch linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+  }
+}
+::view-transition-group(.morph) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, 0, .1, 1); }
+
+.scrub { appearance: none; background: none; height: 44px; width: 100%; cursor: pointer; --track: color-mix(in srgb, var(--ink) 30%, transparent); }
+.scrub::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--ink), var(--ink)) 0 / var(--at) 100% no-repeat var(--track); }
+.scrub::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--ink), var(--ink)) 0 / var(--at) 100% no-repeat var(--track); }
+.scrub::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--ink); }
+.scrub::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .site, .site * { transition: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+.hero { font-stretch: 80%; line-height: 1; font-size: clamp(2.6rem, 11.5vw, 4.6rem); }
+@media (min-width: 1024px) { .hero { white-space: nowrap; font-size: 6.4vw; } }

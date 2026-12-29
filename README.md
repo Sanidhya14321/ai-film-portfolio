@@ -21,7 +21,7 @@ Memory as a model explains [MeMo: Memory as a Model](https://arxiv.org/abs/2605.
     npm run dev      # http://localhost:3000
     npm test         # Chrome, Safari's engine and iPhone, plus an accessibility scan
 
-Films, tools, apps and the contact link live in `portfolio/app/films.ts`. On Vercel, set the root directory to `portfolio`.
+Films, their text, the software list and the contact link live in `portfolio/app/films.ts`. On Vercel, set the root directory to `portfolio`.
 Run `npx playwright install webkit` once before the tests; they also need Google Chrome.
 
 ## The films
@@ -43,6 +43,7 @@ Each folder in `studio/` is one film. Music, voice and picture are all generated
     studio/review.py <mp4>        quality gate
     studio/pace.py <mp4>          cuts, shot lengths and how much of a film stands still
     studio/publish.sh <film>      export to the site; stops if the gate fails
+    studio/previews.sh <film>     silent loop and stills for the site
 
 `review.py` fails a film for flicker, blank frames, unsafe flashing, missing sound or wrong loudness, and lists still moments for a person to judge. It was written after one render worker silently returned a white frame every eighth frame.
 
